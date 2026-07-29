@@ -75,12 +75,25 @@ print(d['summary'])
 
 ## Running the tests
 
-`tests/test_app.py` exercises the Flask routes against mock METAR readings —
-the aviationweather.gov API call is mocked so the tests run offline:
+`tests/test_app.py` exercises the Flask routes (`app.py`) end-to-end — form
+validation, error handling, and decoding — against mock METAR readings. The
+aviationweather.gov API call (`requests.get`) is mocked in every test, so
+they run offline and deterministically; no network access or API key needed.
+
+Install the dev dependencies (see [Installation](#installation)), then run:
 
 ```bash
 python3 -m pytest -v
 ```
+
+Coverage includes:
+
+- Form validation: empty input, wrong length, non-alphanumeric codes.
+- Error handling: unknown airport, network failure, malformed API response.
+- The 3-letter → 4-letter (`K`-prefixed) airport code lookup.
+- Full decode-and-render checks against three distinct mock METAR readings:
+  a clear-sky US report, an international report with rain and a hPa
+  altimeter, and a report with fractional visibility and calm wind.
 
 ## Notes
 
