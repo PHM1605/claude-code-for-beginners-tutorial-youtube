@@ -29,7 +29,7 @@ Requires Python 3.9+.
 
    ```bash
    git clone <this-repo-url>
-   cd claude-code-for-beginners-tutorial-youtube
+   cd claude-code-for-beginners-tutorial-youtube/metar-reader
    ```
 
 2. Create and activate a virtual environment:
