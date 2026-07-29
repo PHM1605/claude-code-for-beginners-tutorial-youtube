@@ -6,11 +6,23 @@ from metar_decoder import decode_metar
 
 app = Flask(__name__)
 
+# JSON endpoint (not the plain-text one) so the response also includes station
+# name and flight category alongside the raw METAR text used for decoding.
 METAR_API_URL = "https://aviationweather.gov/api/data/metar"
 
 
 def fetch_metar(airport_code):
-    """Fetch raw METAR + station info for an airport code. Returns (data, error)."""
+    """Fetch raw METAR + station info for an airport code.
+
+    Args:
+        airport_code: Full ICAO code (e.g. "KHIO").
+
+    Returns:
+        A ``(data, error)`` tuple. On success ``data`` is the station's JSON
+        object and ``error`` is ``None``. On failure ``data`` is ``None`` and
+        ``error`` is a user-facing message. If the airport code is unknown to
+        the API, both are ``None`` (an empty result, not an error).
+    """
     params = {"ids": airport_code, "format": "json"}
     try:
         resp = requests.get(METAR_API_URL, params=params, timeout=10)
@@ -31,6 +43,7 @@ def fetch_metar(airport_code):
 
 @app.route("/", methods=["GET", "POST"])
 def index():
+    """Render the search form (GET) and the decoded result or error (POST)."""
     result = None
     error = None
     airport_input = ""
@@ -43,6 +56,9 @@ def index():
         elif not airport_input.isalnum() or not (3 <= len(airport_input) <= 4):
             error = "Airport codes are 3-4 letters, like KHIO, KJFK, or LAX."
         else:
+            # US airports are commonly given as 3-letter IATA codes; the
+            # weather API expects 4-letter ICAO codes, which for the US are
+            # the IATA code prefixed with "K" (e.g. HIO -> KHIO).
             code = airport_input
             if len(code) == 3:
                 code = "K" + code
@@ -54,6 +70,9 @@ def index():
             elif station_data is None:
                 error = f'No weather report found for "{airport_input}". Double-check the airport code and try again.'
             else:
+                # rawOb (the raw METAR text) is the single source of truth for
+                # decoding; the API's own parsed fields are used only for
+                # display extras (station name, flight category).
                 decoded = decode_metar(station_data["rawOb"])
                 result = {
                     "airport_name": station_data.get("name", decoded["station"]),
