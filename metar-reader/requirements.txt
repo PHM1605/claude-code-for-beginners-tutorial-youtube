@@ -1,2 +1,5 @@
 Flask>=3.0
 requests>=2.31
+# urllib3 v2 warns (NotOpenSSLWarning) on macOS's system Python, which links
+# against LibreSSL instead of OpenSSL 1.1.1+; v1.x doesn't perform that check.
+urllib3<2
