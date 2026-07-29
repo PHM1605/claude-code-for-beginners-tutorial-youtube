@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>METAR Reader</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <h1>METAR Reader</h1>
+      <p class="tagline">Type in an airport code and get the weather in plain English.</p>
+    </header>
+
+    <form class="search-form" method="post" action="/">
+      <input
+        type="text"
+        name="airport"
+        placeholder="e.g. KHIO, KJFK, LAX"
+        value="{{ airport_input }}"
+        maxlength="4"
+        autocomplete="off"
+        autofocus
+      >
+      <button type="submit">Get Weather</button>
+    </form>
+
+    {% if error %}
+      <div class="card error">
+        <p>{{ error }}</p>
+      </div>
+    {% endif %}
+
+    {% if result %}
+      <div class="card result">
+        <div class="result-header">
+          <h2>{{ result.airport_name }}</h2>
+          <span class="icao-badge">{{ result.icao }}</span>
+        </div>
+
+        <p class="summary">{{ result.decoded.summary }}.</p>
+
+        <ul class="details">
+          {% for line in result.decoded.details %}
+            <li>{{ line }}</li>
+          {% endfor %}
+        </ul>
+
+        {% if result.flight_category %}
+          <p class="flight-cat">Flight category: <strong>{{ result.flight_category }}</strong></p>
+        {% endif %}
+
+        <details class="raw-metar">
+          <summary>Show raw METAR</summary>
+          <code>{{ result.decoded.raw }}</code>
+          {% if result.decoded.remarks %}
+            <p class="remarks">Remarks (advanced): {{ result.decoded.remarks }}</p>
+          {% endif %}
+        </details>
+      </div>
+    {% endif %}
+
+    <footer class="footer">
+      <p>Data source: <a href="https://aviationweather.gov" target="_blank" rel="noopener">aviationweather.gov</a></p>
+    </footer>
+  </main>
+</body>
+</html>
