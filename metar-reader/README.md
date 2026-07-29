@@ -45,6 +45,12 @@ Requires Python 3.9+.
    pip install -r requirements.txt
    ```
 
+   To also run the test suite, install the dev dependencies instead:
+
+   ```bash
+   pip install -r requirements-dev.txt
+   ```
+
 4. Run the app:
 
    ```bash
@@ -67,12 +73,19 @@ print(d['summary'])
 "
 ```
 
+## Running the tests
+
+`tests/test_app.py` exercises the Flask routes against mock METAR readings —
+the aviationweather.gov API call is mocked so the tests run offline:
+
+```bash
+python3 -m pytest -v
+```
+
 ## Notes
 
 - 3-letter airport codes are automatically prefixed with `K` (the US
   convention) before being looked up — e.g. `HIO` becomes `KHIO`.
 - If an airport code isn't recognized by aviationweather.gov, the app will
   say so rather than showing stale or made-up data.
-- There is no test suite or linter configured for this project; verification
-  is done by running `decode_metar()` against sample raw METAR strings and by
-  exercising the running server.
+- There is no linter configured for this project.

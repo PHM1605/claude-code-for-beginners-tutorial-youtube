@@ -11,10 +11,13 @@ A single-page Flask app ("METAR Reader") that takes an airport code, fetches the
 ```bash
 # Setup (venv already exists at ./venv)
 source venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # includes requirements.txt + pytest
 
 # Run the dev server
 python3 app.py          # serves on http://127.0.0.1:5000, debug=True
+
+# Run the test suite
+python3 -m pytest -v
 
 # Quick manual test of the decoder against real METAR text
 python3 -c "
@@ -27,7 +30,7 @@ print(d['summary'])
 curl -s -X POST http://127.0.0.1:5000/ -d "airport=KHIO"
 ```
 
-There is no test suite, linter, or build step configured — verification is done by running `decode_metar()` against sample raw METAR strings and by curling the running Flask server.
+`tests/test_app.py` covers `app.py`'s Flask routes end-to-end (form validation, error handling, and decoding) with `requests.get` mocked so tests run offline against canned METAR readings — see that file for the pattern to follow when adding more. There is no linter or build step configured; for decoder-only changes, verification can still be done ad hoc by running `decode_metar()` against sample raw METAR strings.
 
 ## Architecture
 
