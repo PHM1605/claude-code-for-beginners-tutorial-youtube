@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Optimizer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="app-header">
+        <h1>Image Optimizer</h1>
+        <p>Drag and drop a JPEG, PNG, or WebP image to get started.</p>
+    </header>
+
+    <main class="app-main">
+        <div id="drop-zone" class="drop-zone" tabindex="0" role="button"
+             aria-label="Upload an image by clicking or dragging it here">
+            <input type="file" id="file-input" accept=".jpg,.jpeg,.png,.webp" hidden>
+            <p id="drop-zone-text">Drag &amp; drop an image here, or click to browse</p>
+            <p class="drop-zone-hint">JPEG, PNG, WebP &middot; max 25MB</p>
+        </div>
+
+        <p id="error-message" class="error-message" role="alert" hidden></p>
+
+        <div id="progress-wrap" class="progress-wrap" hidden>
+            <div class="progress-track">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <span id="progress-percent" class="progress-percent">0%</span>
+        </div>
+
+        <div id="preview-panes" class="preview-panes" hidden>
+            <div class="pane">
+                <h2>Before</h2>
+                <div class="pane-image-wrap">
+                    <img id="before-image" src="" alt="Uploaded image">
+                </div>
+                <p class="pane-size" id="before-size"></p>
+            </div>
+            <div class="pane">
+                <h2>After</h2>
+                <div class="pane-image-wrap pane-placeholder" id="after-pane">
+                    <div id="after-placeholder">
+                        <p>Click optimize to generate a smaller version</p>
+                        <button id="optimize-btn" type="button" class="optimize-btn">Optimize Image</button>
+                    </div>
+                    <img id="after-image" src="" alt="Optimized image" hidden>
+                </div>
+                <p class="pane-size" id="after-size"></p>
+                <a id="download-link" class="download-btn" hidden download>Download</a>
+            </div>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+</body>
+</html>
