@@ -17,13 +17,19 @@ def cleanup_old_files(folder, max_age_seconds):
                 pass
 
 
-def start_cleanup_scheduler(folder, max_age_seconds, interval_seconds):
-    """Run cleanup_old_files on a background daemon thread on a fixed interval."""
+def start_cleanup_scheduler(targets, interval_seconds):
+    """Run cleanup_old_files on a background daemon thread on a fixed interval.
+
+    `targets` is a list of (folder, max_age_seconds) pairs, since different
+    folders (e.g. uploads vs. ephemeral optimize outputs) can have different
+    retention windows.
+    """
 
     def _loop():
         while True:
             time.sleep(interval_seconds)
-            cleanup_old_files(folder, max_age_seconds)
+            for folder, max_age_seconds in targets:
+                cleanup_old_files(folder, max_age_seconds)
 
     thread = threading.Thread(target=_loop, daemon=True)
     thread.start()

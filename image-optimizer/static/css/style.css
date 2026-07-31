@@ -249,6 +249,82 @@ body {
     display: none;
 }
 
+.settings-panel {
+    display: block;
+    margin-top: 2rem;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.settings-panel[hidden] {
+    display: none;
+}
+
+.settings-panel h2 {
+    font-size: 1rem;
+    margin: 0 0 1.25rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.setting-row {
+    margin-bottom: 1.25rem;
+}
+
+.setting-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.4rem;
+    font-size: 0.9rem;
+}
+
+.setting-value {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.setting-hint {
+    margin: 0.35rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.setting-row input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+}
+
+.checkbox-label,
+.radio-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.preset-options {
+    display: flex;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+}
+
+.params-summary {
+    margin: 0 0 1.25rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
 @media (max-width: 640px) {
     .preview-panes {
         grid-template-columns: 1fr;

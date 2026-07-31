@@ -13,10 +13,47 @@ const progressWrap = document.getElementById("progress-wrap");
 const progressFill = document.getElementById("progress-fill");
 const progressPercent = document.getElementById("progress-percent");
 
+const settingsPanel = document.getElementById("settings-panel");
+const qualitySlider = document.getElementById("quality-slider");
+const qualityValue = document.getElementById("quality-value");
+const qualityHint = document.getElementById("quality-hint");
+const resizeSlider = document.getElementById("resize-slider");
+const resizeValue = document.getElementById("resize-value");
+const stripMetadataToggle = document.getElementById("strip-metadata-toggle");
+const presetRadios = document.querySelectorAll('input[name="preset"]');
+const formatRadios = document.querySelectorAll('input[name="format"]');
+const sharpenSlider = document.getElementById("sharpen-slider");
+const sharpenValue = document.getElementById("sharpen-value");
+const blurSlider = document.getElementById("blur-slider");
+const blurValue = document.getElementById("blur-value");
+const contrastSlider = document.getElementById("contrast-slider");
+const contrastValue = document.getElementById("contrast-value");
+const brightnessSlider = document.getElementById("brightness-slider");
+const brightnessValue = document.getElementById("brightness-value");
+const paramsSummary = document.getElementById("params-summary");
+
 const ALLOWED_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
 const MAX_SIZE_BYTES = 25 * 1024 * 1024;
 
+// Mirrors config.py's Config.PRESETS — for describing the preset's effect in
+// the live summary only. This is a client-side label, not a source of truth:
+// the server independently clamps quality by these same rules regardless of
+// what this text says.
+const PRESET_INFO = {
+    speed: { label: "Speed", description: "fastest encode; quality softly capped at 80" },
+    balanced: { label: "Balanced", description: "uses the quality slider as-is" },
+    max_quality: { label: "Max quality", description: "best visual quality; quality softly raised to at least 90" },
+};
+
+const FORMAT_LABELS = {
+    original: "Same as original",
+    jpg: "JPEG",
+    png: "PNG",
+    webp: "WebP",
+};
+
 let currentFilename = null;
+let currentExt = null;
 
 function showError(message) {
     errorMessage.textContent = message;
@@ -65,6 +102,74 @@ function resetAfterPane() {
     downloadLink.removeAttribute("href");
     optimizeBtn.disabled = false;
     optimizeBtn.textContent = "Optimize Image";
+}
+
+function getSelectedPreset() {
+    return document.querySelector('input[name="preset"]:checked').value;
+}
+
+function getSelectedFormat() {
+    return document.querySelector('input[name="format"]:checked').value;
+}
+
+// Quality only applies to JPEG/WebP output — and now that format conversion
+// exists, "output is PNG" depends on the format radios, not just the
+// uploaded file's own extension, so this reacts to both.
+function updateQualityAvailability() {
+    const selectedFormat = getSelectedFormat();
+    const effectiveFormat = selectedFormat === "original" ? currentExt : selectedFormat;
+    const isPng = effectiveFormat === "png";
+
+    qualitySlider.disabled = isPng;
+    qualityHint.textContent = isPng
+        ? "Not applicable to PNG (lossless) — ignored for this image."
+        : "Applies to JPEG and WebP only.";
+}
+
+// Reflects the currently chosen slider/toggle/preset/format values as text —
+// this is intentionally just a label update, not a re-render of the image,
+// so it stays cheap enough to run on every input event.
+function updateParamsSummary() {
+    const quality = qualitySlider.value;
+    const resize = resizeSlider.value;
+    const metadataState = stripMetadataToggle.checked ? "stripped" : "kept";
+    const preset = PRESET_INFO[getSelectedPreset()];
+    const formatLabel = FORMAT_LABELS[getSelectedFormat()];
+    const sharpen = sharpenSlider.value;
+    const blur = blurSlider.value;
+    const contrast = contrastSlider.value;
+    const brightness = brightnessSlider.value;
+
+    qualityValue.textContent = quality;
+    resizeValue.textContent = `${resize}%`;
+    sharpenValue.textContent = sharpen;
+    blurValue.textContent = blur;
+    contrastValue.textContent = `${contrast}%`;
+    brightnessValue.textContent = `${brightness}%`;
+
+    paramsSummary.textContent =
+        `Format ${formatLabel} · Quality ${quality} · Resize ${resize}% · Metadata ${metadataState} · ` +
+        `Sharpen ${sharpen} · Blur ${blur} · Contrast ${contrast}% · Brightness ${brightness}% · ` +
+        `${preset.label} (${preset.description})`;
+}
+
+function resetSettingsPanel(ext) {
+    qualitySlider.value = 85;
+    resizeSlider.value = 100;
+    stripMetadataToggle.checked = true;
+    sharpenSlider.value = 0;
+    blurSlider.value = 0;
+    contrastSlider.value = 100;
+    brightnessSlider.value = 100;
+    presetRadios.forEach((radio) => {
+        radio.checked = radio.value === "balanced";
+    });
+    formatRadios.forEach((radio) => {
+        radio.checked = radio.value === "original";
+    });
+
+    updateQualityAvailability();
+    updateParamsSummary();
 }
 
 function hasAllowedExtension(filename) {
@@ -131,10 +236,13 @@ function uploadFile(file) {
         }
 
         currentFilename = data.filename;
+        currentExt = data.filename.split(".").pop().toLowerCase();
         beforeImage.src = data.url;
         beforeSize.textContent = formatBytes(file.size);
         previewPanes.hidden = false;
+        settingsPanel.hidden = false;
         resetAfterPane();
+        resetSettingsPanel(currentExt);
     });
 
     xhr.addEventListener("error", () => {
@@ -156,7 +264,23 @@ function optimizeImage() {
     // report, so an indeterminate sweep is used instead of a real percentage.
     showIndeterminateProgress();
 
-    fetch(`/optimize/${encodeURIComponent(currentFilename)}`, { method: "POST" })
+    const body = {
+        quality: Number(qualitySlider.value),
+        resize_percent: Number(resizeSlider.value),
+        strip_metadata: stripMetadataToggle.checked,
+        preset: getSelectedPreset(),
+        format: getSelectedFormat(),
+        sharpen: Number(sharpenSlider.value),
+        blur: Number(blurSlider.value),
+        contrast: Number(contrastSlider.value),
+        brightness: Number(brightnessSlider.value),
+    };
+
+    fetch(`/optimize/${encodeURIComponent(currentFilename)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+    })
         .then(async (response) => {
             const data = await response.json();
             if (!response.ok) {
@@ -189,6 +313,23 @@ function optimizeImage() {
 }
 
 optimizeBtn.addEventListener("click", optimizeImage);
+
+qualitySlider.addEventListener("input", updateParamsSummary);
+resizeSlider.addEventListener("input", updateParamsSummary);
+stripMetadataToggle.addEventListener("change", updateParamsSummary);
+sharpenSlider.addEventListener("input", updateParamsSummary);
+blurSlider.addEventListener("input", updateParamsSummary);
+contrastSlider.addEventListener("input", updateParamsSummary);
+brightnessSlider.addEventListener("input", updateParamsSummary);
+presetRadios.forEach((radio) => {
+    radio.addEventListener("change", updateParamsSummary);
+});
+formatRadios.forEach((radio) => {
+    radio.addEventListener("change", () => {
+        updateQualityAvailability();
+        updateParamsSummary();
+    });
+});
 
 ["dragenter", "dragover"].forEach((eventName) => {
     dropZone.addEventListener(eventName, (e) => {

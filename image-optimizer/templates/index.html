@@ -41,14 +41,122 @@
                 <h2>After</h2>
                 <div class="pane-image-wrap pane-placeholder" id="after-pane">
                     <div id="after-placeholder">
-                        <p>Click optimize to generate a smaller version</p>
-                        <button id="optimize-btn" type="button" class="optimize-btn">Optimize Image</button>
+                        <p>Adjust the settings below, then optimize</p>
                     </div>
                     <img id="after-image" src="" alt="Optimized image" hidden>
                 </div>
                 <p class="pane-size" id="after-size"></p>
                 <a id="download-link" class="download-btn" hidden download>Download</a>
             </div>
+        </div>
+
+        <div id="settings-panel" class="settings-panel" hidden>
+            <h2>Optimization Settings</h2>
+
+            <div class="setting-row">
+                <div class="setting-label-row">
+                    <label for="quality-slider">Quality</label>
+                    <span id="quality-value" class="setting-value">85</span>
+                </div>
+                <input type="range" id="quality-slider" min="1" max="95" value="85">
+                <p class="setting-hint" id="quality-hint">Applies to JPEG and WebP only.</p>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-label-row">
+                    <label for="resize-slider">Resize</label>
+                    <span id="resize-value" class="setting-value">100%</span>
+                </div>
+                <input type="range" id="resize-slider" min="10" max="200" value="100">
+                <p class="setting-hint">Scales both dimensions together; aspect ratio is preserved.</p>
+            </div>
+
+            <div class="setting-row">
+                <span class="setting-label-row"><span>Format</span></span>
+                <div class="preset-options" role="radiogroup" aria-label="Output format">
+                    <label class="radio-label">
+                        <input type="radio" name="format" value="original" checked>
+                        Same as original
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="format" value="jpg">
+                        JPEG
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="format" value="png">
+                        PNG
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="format" value="webp">
+                        WebP
+                    </label>
+                </div>
+            </div>
+
+            <div class="setting-row setting-row-inline">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="strip-metadata-toggle" checked>
+                    Strip metadata (EXIF/ICC)
+                </label>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-label-row">
+                    <label for="sharpen-slider">Sharpen</label>
+                    <span id="sharpen-value" class="setting-value">0</span>
+                </div>
+                <input type="range" id="sharpen-slider" min="0" max="100" value="0">
+                <p class="setting-hint">0 = no sharpening.</p>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-label-row">
+                    <label for="blur-slider">Blur</label>
+                    <span id="blur-value" class="setting-value">0</span>
+                </div>
+                <input type="range" id="blur-slider" min="0" max="20" value="0">
+                <p class="setting-hint">0 = no blur.</p>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-label-row">
+                    <label for="contrast-slider">Contrast</label>
+                    <span id="contrast-value" class="setting-value">100%</span>
+                </div>
+                <input type="range" id="contrast-slider" min="0" max="200" value="100">
+                <p class="setting-hint">100% = unchanged.</p>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-label-row">
+                    <label for="brightness-slider">Brightness</label>
+                    <span id="brightness-value" class="setting-value">100%</span>
+                </div>
+                <input type="range" id="brightness-slider" min="0" max="200" value="100">
+                <p class="setting-hint">100% = unchanged.</p>
+            </div>
+
+            <div class="setting-row">
+                <span class="setting-label-row"><span>Preset</span></span>
+                <div class="preset-options" role="radiogroup" aria-label="Speed vs quality preset">
+                    <label class="radio-label">
+                        <input type="radio" name="preset" value="speed">
+                        Speed
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="preset" value="balanced" checked>
+                        Balanced
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="preset" value="max_quality">
+                        Max quality
+                    </label>
+                </div>
+            </div>
+
+            <p id="params-summary" class="params-summary"></p>
+
+            <button id="optimize-btn" type="button" class="optimize-btn">Optimize Image</button>
         </div>
     </main>
 
